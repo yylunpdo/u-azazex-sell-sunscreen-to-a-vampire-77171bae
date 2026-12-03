@@ -3,12 +3,14 @@
 // to $MAKEFUN_OUTPUT_DIR/entry.txt, with no trailing newline.
 // Node 22 stdlib only.
 
-import { mkdirSync, writeFileSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { mkdirSync, writeFileSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ENTRY =
   "SPF 5000 \u2014 vampire-tested, daylight-approved: one coat and the sun becomes a rumor, so you can finally RSVP yes to brunch.";
+// Entry length at authoring time: 122 Unicode code points, 124 UTF-8 bytes
+// (the em dash U+2014 contributes 3 bytes). Gate allows 1..199 chars.
 
 function outputDir() {
   const fromEnv = process.env.MAKEFUN_OUTPUT_DIR;
@@ -43,6 +45,10 @@ function main() {
   const back = readFileSync(outPath, "utf8");
   if (back !== ENTRY) throw new Error("readback mismatch");
   if (back.endsWith("\n")) throw new Error("trailing newline present");
+  // Byte-length cross-check: UTF-8 byte count must match the entry exactly.
+  if (statSync(outPath).size !== Buffer.byteLength(ENTRY, "utf8")) {
+    throw new Error("byte length mismatch");
+  }
   console.log(`wrote ${outPath} (${chars.length} chars)`);
 }
 
