@@ -11,6 +11,7 @@ const ENTRY =
   "SPF 5000 \u2014 vampire-tested, daylight-approved: one coat and the sun becomes a rumor, so you can finally RSVP yes to brunch.";
 // Entry length at authoring time: 122 Unicode code points, 124 UTF-8 bytes
 // (the em dash U+2014 contributes 3 bytes). Gate allows 1..199 chars.
+// Resume builder note: entry text unchanged; only checks below were added.
 
 function outputDir() {
   const fromEnv = process.env.MAKEFUN_OUTPUT_DIR;
@@ -27,6 +28,11 @@ function main() {
     throw new Error(`entry length ${chars.length} out of range 1..199`);
   }
   if (ENTRY.trim() === "") throw new Error("entry is only whitespace");
+  // Resume check: entry must not carry leading/trailing whitespace either,
+  // so the written bytes are exactly the authored pitch.
+  if (ENTRY !== ENTRY.trim()) {
+    throw new Error("entry has leading or trailing whitespace");
+  }
   if (ENTRY.includes("\n") || ENTRY.includes("\r")) {
     throw new Error("entry must be a single line");
   }
